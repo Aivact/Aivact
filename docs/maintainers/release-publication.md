@@ -68,3 +68,22 @@ reporting link. Record support boundaries and response expectations accurately.
 Keep the previous immutable release and compatible configuration available for
 rollback. Real released-version upgrade and rollback pairs need qualification as
 those releases become available. A same-version reinstall is narrower evidence.
+
+## Required CI gate
+
+Use the `release-readiness` job as the stable required status check after its workflow
+is qualified. It runs for every push to main and every pull request. Changes limited
+to Markdown and LICENSE run scope selection and publication validation; other
+changes run the full matrix, database, security, archive and container checks.
+The gate rejects missing, failed, cancelled or unexpected skipped results. Configure
+branch protection to require this check only after verifying it on the intended
+repository. A workflow check alone does not prevent an administrator from merging
+while repository protection is disabled.
+
+## Unpublished package review
+
+Keep candidate npm packages marked `private: true` during rehearsal. Their install
+tests can run locally without a registry upload. Do not remove that guard until
+the version, publisher and publication step are approved. GitHub Release assets,
+Homebrew and Scoop URLs, and image/chart registry references must be verified
+after publication before being advertised as working installation paths.

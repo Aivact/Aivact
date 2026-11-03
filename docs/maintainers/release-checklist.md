@@ -6,9 +6,11 @@ an open publication gate does not negate its completed local subchecks.
 
 ## Completed candidate evidence
 
-The source candidate `cd5f594` passed its post-merge qualification. These completed
-checks apply to that revision and its recorded configurations; repeat the relevant
-checks when runtime, dependencies or release inputs change.
+The reviewed organization candidate passed post-merge CI, including both supported
+Go toolchains on Linux, Intel macOS and Windows, live PostgreSQL integration,
+distribution and Windows isolation. Evidence is bound to immutable source revisions
+in the maintainer’s release record. Repeat affected checks when dependencies or
+release inputs change.
 
 - [x] Go module path configured as `github.com/Aivact/Aivact`.
 - [x] Formatting, static analysis, module verification and race-enabled OS tests.
@@ -46,7 +48,8 @@ Current outcomes and remaining decisions are consolidated in the
       with installation, integrity, upgrade and removal checks.
 - [ ] Website published with verified documentation, installation, support and release links.
 - [ ] Publisher identity, signing/attestation policy and registry permissions established.
-- [ ] Project organization and package namespaces established before publication;
+- [x] GitHub organization and npm namespace established.
+- [ ] Final publisher access and ownership references verified before publication;
       repository transfer, module paths, release URLs, registry access, website links
       and workflow permissions checked under the final ownership.
 - [ ] Distribution accounts prepared: npm publisher and organization scope; GitHub
@@ -104,7 +107,7 @@ remains open for the final release or another architecture.
 | Azure deployment | AKS integration, workload identity, secrets, managed PostgreSQL, Azure SQL and cleanup have recorded evidence in the [Azure guide](../guides/azure-deployment.md). Subsequent native Linux service/reboot, PostgreSQL PITR and provider-forced HA failover checks passed. Windows reboot, abrupt power loss and automatic application reconnection remain separate gates |
 | Managed databases | Preserve the tested RDS and Azure database scope. RDS, Azure PostgreSQL and Cloud SQL have bounded PITR and provider-forced HA evidence. Preserve each tested topology and client boundary; automatic pool recovery and regional loss remain separate |
 | SQL Server | Native x86-64 Linux connector checks passed; see the [SQL Server scope](../guides/sqlserver.md). Windows-hosted SQL Server and broader type/authentication support remain separate |
-| Windows deployment | Hosted separate-user isolation, command startup and process recovery passed for `db3b7ad`. Emulated desktop package lifecycle and OS restart persistence passed separately. Native package-manager lifecycle and abrupt power-loss recovery remain outside that scope |
+| Windows deployment | Hosted separate-user isolation, command startup and process recovery passed in the recorded hosted qualification. Emulated desktop package lifecycle and OS restart persistence passed separately. Native Scoop package lifecycle has separate passing evidence; abrupt power-loss recovery remains outside that scope |
 | Publication | Select a release revision and tag, verify reporting/repository controls, authenticate artifact provenance, publish and test real installation URLs |
 | Compatibility | Test actual released-version upgrade and rollback pairs as releases become available |
 | Extended operations | Multi-day endurance, abrupt node/zone failure and production alert delivery where those deployment claims are required |
