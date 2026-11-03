@@ -12,7 +12,7 @@ website release is available from this repository yet.
 | Native packages | Prior native archive/npm checks cover Linux, macOS and Windows on x64 and ARM64; Homebrew covers macOS ARM64/Intel and Linux x64, with separate Linux ARM64 container evidence; Scoop covers Windows x64/ARM64 |
 | Windows isolation and restart | Hosted separate-user isolation and process recovery; emulated desktop OS restart and SQLite approval persistence have separate evidence |
 | Helm | Local packaged-chart lifecycle, identity, rollback and preserved operator storage passed within the documented configuration |
-| Organization candidate | Final rebuild, source-bound artifact authentication and affected platform checks must be recorded against this repository's immutable release revision |
+| Organization candidate | Organization post-merge CI and Windows isolation passed; final artifact rebuild, authentication and affected package lifecycle checks remain bound to the selected release revision |
 
 Previous qualification does not automatically qualify a changed package URL, module
 identity, registry or published artifact. Historical evidence identifiers are retained

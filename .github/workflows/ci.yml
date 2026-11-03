@@ -2,9 +2,7 @@ name: checks
 on:
   push:
     branches: [main]
-    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
   pull_request:
-    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +10,37 @@ concurrency:
   group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+      - id: scope
+        run: go run ./tools/ci-gate -mode scope
+  publication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+      - run: go test ./tools/ci-gate
+      - run: go run ./tools/check-publication
   portable-tests:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     timeout-minutes: 20
     runs-on: ${{ matrix.os }}
     strategy:
@@ -45,6 +73,8 @@ jobs:
         shell: bash
         run: test -z "$(gofmt -l $(git ls-files '*.go'))"
   postgres:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -53,6 +83,8 @@ jobs:
         postgres: ['14', '17']
     services:
       postgres:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
         image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_PASSWORD: test-only
@@ -72,6 +104,8 @@ jobs:
         env:
           AIVACT_TEST_POSTGRES_DSN: postgresql://postgres:test-only@127.0.0.1:5432/aivact_test?sslmode=disable
   security-and-fuzz:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -128,3 +162,20 @@ jobs:
       - run: docker build -f deploy/docker/gateway.Dockerfile -t aivact-gateway:ci .
       - run: docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges aivact-gateway:ci caddy version
       - run: kubectl kustomize deploy/k8s/base > /dev/null
+  release-readiness:
+    if: ${{ always() }}
+    needs: [scope, publication, portable-tests, postgres, security-and-fuzz, distribution, container-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+      - name: Require complete successful evidence for the selected scope
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        run: go run ./tools/ci-gate -mode verify
