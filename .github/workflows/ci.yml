@@ -83,8 +83,6 @@ jobs:
         postgres: ['14', '17']
     services:
       postgres:
-    needs: scope
-    if: needs.scope.outputs.full == 'true'
         image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_PASSWORD: test-only
