@@ -1,0 +1,10 @@
+Aivact
+Copyright 2026 Pacifique Rukiza
+
+Licensed under the Apache License, Version 2.0.
+Third-party dependencies retain their own licenses.
+See THIRD_PARTY_NOTICES.md for the dependency inventory and redistribution process.
+
+The documentation logo in docs/brand/aivact-logo.svg is separately licensed.
+See docs/brand/README.md for its artwork notice. Other proprietary branding is
+maintained separately. Binary release archives exclude artwork.

@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: publication-boundary
+        name: Check publication boundary and credential patterns
+        entry: go run ./tools/check-publication
+        language: system
+        pass_filenames: false
+        always_run: true

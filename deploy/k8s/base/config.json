@@ -1,0 +1,6 @@
+{
+  "root": "/data",
+  "state": "/state/tasks",
+  "sources": {"products": {"kind": "csv", "path": "products.csv"}},
+  "recipes": {"price-update": {"source": "products", "key": "id", "updates": {"P001": {"price": "49.90"}}}}
+}

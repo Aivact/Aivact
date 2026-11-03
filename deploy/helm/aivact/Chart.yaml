@@ -1,0 +1,13 @@
+apiVersion: v2
+name: aivact
+description: Single-tenant verification service with operator-managed state and credentials
+type: application
+version: 0.1.0-alpha.2
+appVersion: 0.1.0-alpha.2
+home: https://github.com/Aivact/Aivact
+sources:
+  - https://github.com/Aivact/Aivact
+keywords:
+  - verification
+  - mcp
+  - data-integrity

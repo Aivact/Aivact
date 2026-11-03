@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivact
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: aivact
+  template:
+    metadata:
+      labels:
+        app: aivact
+    spec:
+      # A Service named aivact otherwise injects AIVACT_PORT=tcp://..., which
+      # conflicts with the API's numeric AIVACT_PORT setting.
+      enableServiceLinks: false
+      serviceAccountName: aivact
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          # Deliberately invalid until replaced with your reviewed registry image digest.
+          image: registry.invalid/aivact:replace-with-reviewed-digest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: AIVACT_PORT
+              value: '8080'
+            - name: AIVACT_CONFIG
+              value: /etc/aivact/config.json
+            - name: AIVACT_API_TOKEN_FILE
+              value: /run/secrets/aivact/api-token
+            - name: AIVACT_MAX_CONCURRENT
+              value: '2'
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          startupProbe:
+            httpGet: {path: /health/live, port: http}
+            failureThreshold: 15
+            periodSeconds: 2
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 20
+          volumeMounts:
+            - {name: config, mountPath: /etc/aivact, readOnly: true}
+            - {name: state, mountPath: /state, readOnly: true}
+            - {name: sources, mountPath: /data, readOnly: true}
+            - {name: token, mountPath: /run/secrets/aivact, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: aivact-config}
+        - name: state
+          persistentVolumeClaim: {claimName: aivact-state, readOnly: true}
+        - name: sources
+          persistentVolumeClaim: {claimName: aivact-sources, readOnly: true}
+        - name: token
+          secret: {secretName: aivact-api-token, defaultMode: 288}
+        - name: tmp
+          emptyDir: {medium: Memory, sizeLimit: 16Mi}

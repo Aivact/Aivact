@@ -1,0 +1,16 @@
+{
+  "root": ".",
+  "state": "../.aivact",
+  "sources": {
+    "products": {"kind": "csv", "path": "products.csv"},
+    "database": {"kind": "sqlite", "path": "products.db", "table": "products", "columns": ["id", "price", "name"]},
+    "postgres": {"kind": "postgres", "dsn_env": "AIVACT_POSTGRES_DSN", "table": "products", "columns": ["id", "price", "name"]},
+    "api": {"kind": "http", "url": "http://127.0.0.1:8765/products", "allow_loopback_http": true}
+  },
+  "recipes": {
+    "price-update": {"source": "products", "key": "id", "updates": {"P001": {"price": "49.90"}}},
+    "database-update": {"source": "database", "key": "id", "updates": {"P001": {"price": "49.90"}}},
+    "postgres-update": {"source": "postgres", "key": "id", "updates": {"P001": {"price": "49.90"}}},
+    "api-update": {"source": "api", "key": "id", "updates": {"P001": {"price": "49.90"}}}
+  }
+}

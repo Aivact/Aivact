@@ -1,0 +1,113 @@
+name: Windows deployment qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'pkg/**'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/windows-isolation.yml'
+permissions:
+  contents: read
+concurrency:
+  group: windows-qualification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-isolation:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+      - name: Approval persistence across process exits
+        run: go test -race -count=1 -v -run '^TestApprovalProcessRecovery$' ./pkg/controlledwrite
+      - name: Separate-user ACL, installation and cleanup
+        shell: powershell
+        run: |
+          # Uses synthetic files and one temporary local actor on the test runner.
+          $ErrorActionPreference = 'Stop'
+          $root = $env:RUNNER_TEMP
+          $bin = Join-Path $root 'aivact-installed'
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          foreach ($name in 'aivact','aivact-mcp','aivact-api','aivact-control') {
+              go build -o (Join-Path $bin "$name.exe") "./cmd/$name"
+              if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          }
+          $tag = [Guid]::NewGuid().ToString('N').Substring(0,10)
+          $actor = "aivact_$tag"
+          $work = Join-Path $env:ProgramData "AivactIsolation-$tag"
+          $reportDir = Join-Path $env:LOCALAPPDATA 'AivactValidation'
+          New-Item -ItemType Directory -Force $reportDir | Out-Null
+          $checks = @()
+          function Check($name, $condition) {
+              if (-not $condition) { throw "Failed: $name" }
+              $script:checks += [pscustomobject]@{name=$name;status='passed'}
+          }
+          function Acl($path, [string[]]$options) {
+              & icacls.exe $path @options | Out-Null
+              if ($LASTEXITCODE -ne 0) { throw 'ACL setup failed' }
+          }
+          $created = $false
+          try {
+              $bytes = New-Object byte[] 32
+              $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+              $rng.GetBytes($bytes); $rng.Dispose()
+              $password = ConvertTo-SecureString ('Aa1!'+[Convert]::ToBase64String($bytes)) -AsPlainText -Force
+              $user = New-LocalUser -Name $actor -Password $password -Description 'Temporary Aivact isolation fixture'
+              $created = $true
+              Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $actor
+              New-Item -ItemType Directory -Force $work | Out-Null
+              Acl $work @('/inheritance:r','/grant:r','*S-1-5-18:(OI)(CI)F','*S-1-5-32-544:(OI)(CI)F',"${actor}:(OI)(CI)RX")
+              $protected = Join-Path $work 'protected'
+              $exchange = Join-Path $work 'exchange'
+              New-Item -ItemType Directory $protected,$exchange | Out-Null
+              Acl $protected @('/inheritance:r','/grant:r','*S-1-5-18:(OI)(CI)F','*S-1-5-32-544:(OI)(CI)F')
+              Acl $exchange @('/grant:r',"${actor}:(OI)(CI)M")
+              $baseline = Join-Path $protected 'baseline.json'
+              '{"id":"P001","price":"10.00"}' | Set-Content $baseline
+              $probe = Join-Path $work 'actor.ps1'
+              @'
+          param($Protected,$Exchange)
+          $ErrorActionPreference='Stop'
+          $readDenied=$false; $writeDenied=$false
+          try { [IO.File]::ReadAllText((Join-Path $Protected 'baseline.json')) | Out-Null } catch [UnauthorizedAccessException] { $readDenied=$true }
+          try { [IO.File]::WriteAllText((Join-Path $Protected 'baseline.json'),'tampered') } catch [UnauthorizedAccessException] { $writeDenied=$true }
+          @{read_denied=$readDenied;write_denied=$writeDenied;identity=[Security.Principal.WindowsIdentity]::GetCurrent().Name} | ConvertTo-Json | Set-Content (Join-Path $Exchange 'actor-result.json')
+          if (-not ($readDenied -and $writeDenied)) { exit 1 }
+          '@ | Set-Content $probe
+              $credential = [Management.Automation.PSCredential]::new("$env:COMPUTERNAME\$actor",$password)
+              $arguments = "-NoProfile -File `"$probe`" -Protected `"$protected`" -Exchange `"$exchange`""
+              $process = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Credential $credential -ArgumentList $arguments -WorkingDirectory $work -Wait -PassThru
+              Check 'separate actor cannot read or overwrite protected state' ($process.ExitCode -eq 0)
+              $result = Get-Content (Join-Path $exchange 'actor-result.json') -Raw | ConvertFrom-Json
+              Check 'probe ran as the restricted actor' ($result.identity -like "*\$actor")
+              Check 'protected baseline remains unchanged' ((Get-Content $baseline -Raw).Contains('10.00'))
+              foreach ($name in 'aivact','aivact-mcp','aivact-api','aivact-control') {
+                  $startup = Start-Process (Join-Path $bin "$name.exe") -ArgumentList '--help' -Wait -PassThru -NoNewWindow -RedirectStandardOutput (Join-Path $reportDir "$name-help.log") -RedirectStandardError (Join-Path $reportDir "$name-help-stderr.log")
+                  Check "$name installed executable starts" ($startup.ExitCode -eq 0)
+              }
+              @{status='passed';scope='separate-user protected file ACL and command startup';checks=$checks} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $reportDir 'isolation.json')
+          } catch {
+              @{status='failed';checks=$checks;error=$_.Exception.Message} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $reportDir 'isolation.json')
+              throw
+          } finally {
+              if ($created) { Remove-LocalUser -Name $actor }
+              if (Test-Path $work) { Remove-Item -LiteralPath $work -Recurse -Force }
+              Remove-Item -LiteralPath $bin -Recurse -Force
+              if ((Get-LocalUser -Name $actor -ErrorAction SilentlyContinue) -or (Test-Path $work) -or (Test-Path $bin)) { throw 'Fixture cleanup failed' }
+              Write-Output 'Temporary actor, fixtures and installation removed'
+          }
+      - name: Preserve qualification reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-isolation-results
+          path: ~/AppData/Local/AivactValidation/
+          retention-days: 7

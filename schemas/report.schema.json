@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aivact:report:1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "rule_version": {
+      "enum": [
+        "exact-update/1",
+        "exact-records/1"
+      ]
+    },
+    "observed_at": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "unknown"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check"
+        ]
+      }
+    },
+    "evidence_detail": {
+      "enum": [
+        "summary",
+        "full"
+      ]
+    },
+    "issue_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "object"
+    },
+    "records_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error": {
+      "type": "string"
+    },
+    "transition": {
+      "type": "object",
+      "properties": {
+        "completed_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "already_satisfied_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unexpected_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extra_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attribution": {
+          "const": "not_established"
+        }
+      },
+      "required": [
+        "completed_fields",
+        "pending_fields",
+        "already_satisfied_fields",
+        "unexpected_fields",
+        "missing_records",
+        "extra_records",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "status_code": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "record_operations": {
+      "type": "object",
+      "properties": {
+        "completed_inserts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incomplete_inserts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_deletes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incomplete_deletes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_renames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incomplete_renames": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "rule_version",
+    "observed_at",
+    "status",
+    "issues",
+    "evidence_detail",
+    "issue_count"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status_code": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status_code": {
+            "const": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unknown"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status_code": {
+            "const": 2
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+name: Native package qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-packages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - run: go run ./tools/release -targets linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64,windows/arm64 -out dist/archives
+      - run: go run ./tools/package-managers -archives dist/archives -out dist/packages
+      - run: go run ./tools/check-publication -dist dist/archives
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-candidates
+          path: dist/
+          retention-days: 1
+          compression-level: 0
+  native:
+    needs: candidates
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux/amd64
+            manager: brew
+          - runner: ubuntu-24.04-arm
+            target: linux/arm64
+            manager: none
+          - runner: macos-15-intel
+            target: darwin/amd64
+            manager: brew
+          - runner: windows-2025
+            target: windows/amd64
+            manager: scoop
+          - runner: windows-11-arm
+            target: windows/arm64
+            manager: scoop
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: native-candidates
+          path: dist
+      - name: Restore candidate executable modes after artifact download
+        if: runner.os != 'Windows'
+        shell: bash
+        run: chmod +x dist/packages/npm/cli*/bin/*
+      - name: Locate existing Homebrew
+        if: matrix.manager == 'brew'
+        shell: bash
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+          fi
+          if command -v brew >/dev/null; then brew --version; else /home/linuxbrew/.linuxbrew/bin/brew --version; fi
+      - name: Install isolated Scoop from pinned official installer
+        if: matrix.manager == 'scoop'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'aivact-scoop-qualification'
+          if (Test-Path $root) { throw 'Scoop test root already exists' }
+          $installer = Join-Path $env:RUNNER_TEMP 'aivact-scoop-install.ps1'
+          Invoke-WebRequest 'https://raw.githubusercontent.com/ScoopInstaller/Install/1e2f334083d609986d8c8bc9e31ae8e87c39fab4/install.ps1' -OutFile $installer
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash.ToLower() -ne '94f983b190438311e006b957db7c8422709e0ba62a6c2ac04e278164108f2512') { throw 'Installer hash mismatch' }
+          "SCOOP=$root" >> $env:GITHUB_ENV
+          powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RunAsAdmin -ScoopDir $root
+          if ($LASTEXITCODE -ne 0) { throw 'Scoop installation failed' }
+      - name: Native archive and package lifecycle
+        run: go run ./tools/test-native-packages -root dist -expected ${{ matrix.target }} -manager ${{ matrix.manager }} -report native-package-result.json
+      - name: Preserve bounded evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-result-${{ matrix.runner }}
+          path: native-package-result.json
+          if-no-files-found: warn
+          retention-days: 1
+      - name: Remove owned Scoop installation
+        if: always() && matrix.manager == 'scoop'
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'aivact-scoop-qualification'
+          if (Test-Path $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+          $installer = Join-Path $env:RUNNER_TEMP 'aivact-scoop-install.ps1'
+          if (Test-Path $installer) { Remove-Item -LiteralPath $installer -Force }

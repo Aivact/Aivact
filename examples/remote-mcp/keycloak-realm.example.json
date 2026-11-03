@@ -1,0 +1,88 @@
+{
+  "realm": "aivact",
+  "enabled": true,
+  "accessTokenLifespan": 120,
+  "clientScopes": [
+    {
+      "name": "aivact:verify",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "acting-agent",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "REPLACE_WITH_A_DIFFERENT_RANDOM_SECRET_FOR_THIS_CLIENT",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "aivact:verify"
+      ],
+      "protocolMappers": [
+        {
+          "name": "aivact-resource",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "https://verify.example:8443/mcp",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "introspection-client",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "aivact-introspector",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "aivact-introspector",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "REPLACE_WITH_A_DIFFERENT_RANDOM_SECRET_FOR_THIS_CLIENT",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "aivact:verify"
+      ],
+      "protocolMappers": [
+        {
+          "name": "aivact-resource",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "https://verify.example:8443/mcp",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "introspection-client",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "aivact-introspector",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

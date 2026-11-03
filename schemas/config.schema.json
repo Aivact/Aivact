@@ -1,0 +1,650 @@
+{
+  "type": "object",
+  "properties": {
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "state": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "csv"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "sqlite"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "table": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 63
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "maxLength": 63
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "selection_read": {
+                "const": "query"
+              }
+            },
+            "required": [
+              "kind",
+              "path",
+              "table",
+              "columns"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "selection_read": [
+                "selection"
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "postgres"
+              },
+              "table": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 63
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "maxLength": 63
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "dsn_env": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "maxLength": 128
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "selection_read": {
+                "const": "query"
+              }
+            },
+            "required": [
+              "kind",
+              "table",
+              "columns",
+              "dsn_env"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "selection_read": [
+                "selection"
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "http"
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "token_env": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "maxLength": 128
+              },
+              "allow_loopback_http": {
+                "type": "boolean"
+              },
+              "timeout_seconds": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 30
+              },
+              "ca_file": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "mysql"
+              },
+              "table": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 63
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "maxLength": 63
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "dsn_env": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "maxLength": 128
+              },
+              "ca_file": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "allow_loopback_plaintext": {
+                "type": "boolean"
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "table",
+              "columns",
+              "dsn_env"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "mariadb"
+              },
+              "table": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 63
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "maxLength": 63
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "dsn_env": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "maxLength": 128
+              },
+              "ca_file": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "allow_loopback_plaintext": {
+                "type": "boolean"
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "table",
+              "columns",
+              "dsn_env"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "sqlserver"
+              },
+              "table": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 63
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "maxLength": 63
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "dsn_env": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "maxLength": 128
+              },
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "table",
+              "columns",
+              "dsn_env"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "mongodb"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "maxLength": 63
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "uri_env": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "maxLength": 128
+              },
+              "database": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+              },
+              "collection": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+              },
+              "allow_loopback_insecure": {
+                "type": "boolean"
+              },
+              "selection": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "uri_env",
+              "database",
+              "collection",
+              "columns"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "recipes": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "updates": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 10000,
+            "additionalProperties": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 100
+            }
+          },
+          "inserts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 100
+            }
+          },
+          "deletes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10000,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          "renames": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 10000,
+            "propertyNames": {
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "updates"
+            ]
+          },
+          {
+            "required": [
+              "inserts"
+            ]
+          },
+          {
+            "required": [
+              "deletes"
+            ]
+          },
+          {
+            "required": [
+              "renames"
+            ]
+          }
+        ]
+      }
+    },
+    "include_evidence_values": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "root",
+    "state",
+    "sources",
+    "recipes"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aivact:config:1",
+  "title": "Aivact configuration v1"
+}

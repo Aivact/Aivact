@@ -1,0 +1,50 @@
+# Local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.mypy_cache/
+.DS_Store
+# Build and test output
+.coverage*
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+site/
+reports/
+# Runtime evidence, local configuration and scratch data
+.aivact/
+private/
+tmp/
+temp/
+*.local.json
+*.local.yaml
+*.local.yml
+.env
+.env.*
+!.env.example
+# Databases, logs and credentials must stay outside the public tree
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+# Proprietary originals live in the private sibling lab
+assets/brand/proprietary/
+
+# Local reference directories and Go artifacts
+.migration/
+.tools/
+bin/
+coverage.out
+*.test

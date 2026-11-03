@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aivact controlled text-record operation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "table",
+    "key",
+    "id",
+    "version"
+  ],
+  "properties": {
+    "table": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+    },
+    "changes": {
+      "type": "object",
+      "minProperties": 0,
+      "maxProperties": 98,
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "operation": {
+      "enum": [
+        "update",
+        "insert",
+        "delete",
+        "rename"
+      ]
+    },
+    "new_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    }
+  },
+  "$comment": "Store validation additionally enforces byte bounds, reserved names, key/version exclusion and adapter-specific schema requirements. This request is accepted only through trusted approval paths.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "delete",
+              "rename"
+            ]
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "changes": {
+            "maxProperties": 0
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "changes"
+        ],
+        "properties": {
+          "changes": {
+            "minProperties": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "rename"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "new_id"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "new_id"
+          ]
+        }
+      }
+    }
+  ]
+}

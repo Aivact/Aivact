@@ -1,0 +1,47 @@
+name: aivact
+x-verifier: &verifier
+  image: aivact:local
+  build:
+    context: ../..
+    dockerfile: deploy/docker/Dockerfile
+  user: '10001:10001'
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp:rw,noexec,nosuid,size=16m]
+  pids_limit: 64
+  mem_limit: 512m
+  cpus: 1
+  volumes:
+    - ./config.example.json:/etc/aivact/config.json:ro
+    - ${AIVACT_SOURCE_DIR:?Set an absolute synthetic source directory}:/data:ro
+services:
+  api:
+    <<: *verifier
+    environment:
+      AIVACT_API_TOKEN_FILE: /run/secrets/api_token
+      AIVACT_MAX_CONCURRENT: '2'
+    ports: ['127.0.0.1:8080:8080']
+    secrets: [api_token]
+    volumes:
+      - ./config.example.json:/etc/aivact/config.json:ro
+      - ${AIVACT_SOURCE_DIR:?Set an absolute synthetic source directory}:/data:ro
+      - ${AIVACT_STATE_DIR:-aivact-state}:/state:ro
+    healthcheck:
+      test: [CMD, aivact-api, --healthcheck, http://127.0.0.1:8080/health/ready]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+  prepare:
+    <<: *verifier
+    profiles: [operator]
+    command: [aivact, --config, /etc/aivact/config.json, prepare, price-update]
+    volumes:
+      - ./config.example.json:/etc/aivact/config.json:ro
+      - ${AIVACT_SOURCE_DIR:?Set an absolute synthetic source directory}:/data:ro
+      - ${AIVACT_STATE_DIR:-aivact-state}:/state:rw
+volumes:
+  aivact-state:
+secrets:
+  api_token:
+    file: ${AIVACT_API_TOKEN_PATH:?Set an absolute service token file path}

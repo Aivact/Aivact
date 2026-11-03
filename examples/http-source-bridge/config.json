@@ -1,0 +1,19 @@
+{
+  "root": ".",
+  "state": "state",
+  "sources": {
+    "products": {
+      "kind": "http",
+      "url": "http://127.0.0.1:8875/verification/products",
+      "allow_loopback_http": true,
+      "token_env": "AIVACT_BRIDGE_TOKEN"
+    }
+  },
+  "recipes": {
+    "price-update": {
+      "source": "products",
+      "key": "id",
+      "updates": {"P001": {"price": "49.90"}}
+    }
+  }
+}

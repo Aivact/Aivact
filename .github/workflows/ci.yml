@@ -1,0 +1,129 @@
+name: checks
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  portable-tests:
+    timeout-minutes: 20
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go: ['1.26.10', '1.27.3']
+        # Pull requests exercise the current toolchain on every supported OS.
+        # Main and manual qualification retain both supported toolchains.
+        exclude: ${{ github.event_name == 'pull_request' && fromJSON('[{"os":"ubuntu-latest","go":"1.26.10"},{"os":"macos-latest","go":"1.26.10"},{"os":"windows-latest","go":"1.26.10"}]') || fromJSON('[]') }}
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: true
+      - run: go mod download
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Controlled write and independent verification example
+        run: go run ./examples/controlled-write
+      - run: go run ./tools/check-publication
+      - name: Require gofmt
+        shell: bash
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))"
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['14', '17']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: aivact_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.27.3'
+      - run: go test -race -count=1 -run 'Test(PostgresIntegration|ConnectorConformance|PostgresControlledWrites|PostgresQuerySelection)$' -v ./pkg/aivact ./pkg/controlledwrite ./internal/connectors
+        env:
+          AIVACT_TEST_POSTGRES_DSN: postgresql://postgres:test-only@127.0.0.1:5432/aivact_test?sslmode=disable
+  security-and-fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.27.3'
+      - name: Verify dependency integrity
+        run: go mod verify
+      - name: Scan reachable dependency vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+      - name: Fuzz strict JSON parsing
+        run: go test ./internal/jsonutil -run '^$' -fuzz FuzzStrictJSON -fuzztime 20s -parallel 2
+      - name: Fuzz authorization URL policy
+        run: go test ./internal/remoteauth -run '^$' -fuzz FuzzHTTPSPolicyURL -fuzztime 20s -parallel 2
+      - name: Fuzz verification invariants
+        run: go test ./pkg/aivact -run '^$' -fuzz FuzzExactUpdate -fuzztime 20s -parallel 2
+      - name: Fuzz record-operation invariants
+        run: go test ./pkg/aivact -run '^$' -fuzz FuzzRecordLifecycle -fuzztime 20s -parallel 2
+  distribution:
+    needs: [portable-tests, postgres, security-and-fuzz]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.27.3'
+      - run: go mod download
+      - run: go run ./tools/release -targets linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64,windows/arm64
+      - run: go run ./tools/check-publication -dist dist
+      - run: cd dist && sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reviewed-distributions
+          path: dist/
+          retention-days: 7
+  container-smoke:
+    needs: [portable-tests, postgres, security-and-fuzz]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --pull -f deploy/docker/Dockerfile -t aivact:ci .
+      - run: docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges aivact:ci aivact --help
+      - run: docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges aivact:ci aivact-api --help
+      - run: docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges aivact:ci aivact-control --help
+      - run: docker build -f deploy/docker/gateway.Dockerfile -t aivact-gateway:ci .
+      - run: docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges aivact-gateway:ci caddy version
+      - run: kubectl kustomize deploy/k8s/base > /dev/null

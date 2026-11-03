@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-isolation
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              aivact-client: 'true'
+      ports:
+        - {protocol: TCP, port: 8080}
+        {{- if .Values.remoteMCP.enabled }}
+        - {protocol: TCP, port: 8443}
+        {{- end }}
+  # Default egress deny. Add narrowly scoped source/DNS access in an operator overlay.
+  egress: {{ .Values.egress | toJson }}

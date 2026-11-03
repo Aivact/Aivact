@@ -1,0 +1,163 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aivact-control
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: control-gateway
+data:
+  Caddyfile: |
+    {
+      admin off
+      auto_https off
+      persist_config off
+    }
+    https://control.example.internal:8443 {
+      tls /run/tls/tls.crt /run/tls/tls.key
+      @execution path /execute /.well-known/oauth-protected-resource/execute
+      handle @execution {
+        reverse_proxy 127.0.0.1:8082
+      }
+      handle {
+        respond 404
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivact-control
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: aivact-control
+  template:
+    metadata:
+      labels:
+        app: aivact-control
+    spec:
+      serviceAccountName: aivact-control
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: executor
+          image: REPLACE_WITH_REVIEWED_AIVACT_IMAGE_DIGEST
+          command: ["aivact-control"]
+          args: ["--database", "/data/products.db", "--auth-config", "/etc/aivact/control-auth.json", "--listen", "127.0.0.1:8082", "serve"]
+          env:
+            - name: AIVACT_CONTROL_INTROSPECTION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: control-secrets
+                  key: introspection-secret
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: "100m", memory: "64Mi"}
+            limits: {cpu: "1", memory: "256Mi"}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: auth, mountPath: /etc/aivact, readOnly: true}
+            - {name: identity-ca, mountPath: /run/secrets, readOnly: true}
+        - name: tls-gateway
+          image: REPLACE_WITH_REVIEWED_GATEWAY_IMAGE_DIGEST
+          securityContext:
+            runAsUser: 10002
+            runAsGroup: 10002
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - {name: https, containerPort: 8443}
+          resources:
+            requests: {cpu: "50m", memory: "32Mi"}
+            limits: {cpu: "500m", memory: "128Mi"}
+          volumeMounts:
+            - {name: gateway, mountPath: /etc/caddy, readOnly: true}
+            - {name: tls, mountPath: /run/tls, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: control-database}
+        - name: auth
+          configMap: {name: control-auth}
+        - name: gateway
+          configMap: {name: control-gateway}
+        - name: identity-ca
+          secret:
+            secretName: control-secrets
+            items:
+              - {key: identity-ca.pem, path: identity-ca.pem}
+        - name: tls
+          secret:
+            secretName: control-secrets
+            items:
+              - {key: tls.crt, path: tls.crt}
+              - {key: tls.key, path: tls.key}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivact-control
+spec:
+  selector:
+    app: aivact-control
+  ports:
+    - {name: https, port: 443, targetPort: https}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivact-control
+spec:
+  podSelector:
+    matchLabels:
+      app: aivact-control
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              aivact-control-client: "true"
+      ports:
+        - {protocol: TCP, port: 8443}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              aivact-control-identity: "true"
+      ports:
+        - {protocol: TCP, port: 443}
+        - {protocol: TCP, port: 8443}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              aivact-control-source: "true"
+      ports:
+        - {protocol: TCP, port: 5432}

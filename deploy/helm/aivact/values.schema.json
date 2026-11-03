@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "image",
+    "config",
+    "stateClaim",
+    "sourceClaim",
+    "tokenSecret",
+    "maxConcurrent"
+  ],
+  "properties": {
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "pullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        }
+      },
+      "required": [
+        "repository",
+        "digest",
+        "pullPolicy"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "maxConcurrent": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "egress": {
+      "type": "array"
+    },
+    "stateClaim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceClaim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tokenSecret": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remoteMCP": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "authSecret": {
+          "type": "string"
+        },
+        "tlsSecret": {
+          "type": "string"
+        },
+        "gatewayImage": {
+          "type": "string"
+        },
+        "resourceHost": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "authSecret",
+          "tlsSecret",
+          "gatewayImage",
+          "resourceHost"
+        ],
+        "properties": {
+          "authSecret": {
+            "minLength": 1
+          },
+          "tlsSecret": {
+            "minLength": 1
+          },
+          "gatewayImage": {
+            "pattern": "^[^ ]+@sha256:[a-f0-9]{64}$"
+          },
+          "resourceHost": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9.\\[\\]:-]+$"
+          }
+        }
+      }
+    }
+  }
+}

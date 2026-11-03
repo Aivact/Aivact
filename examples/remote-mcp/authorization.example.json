@@ -1,0 +1,10 @@
+{
+  "resource": "https://verify.example:8443/mcp",
+  "issuer": "https://identity.example/realms/aivact",
+  "introspection_url": "https://identity.example/realms/aivact/protocol/openid-connect/token/introspect",
+  "client_id": "aivact-introspector",
+  "client_secret_env": "AIVACT_IDP_SECRET",
+  "tasks": {
+    "REPLACE_WITH_SERVICE_ACCOUNT_SUBJECT": ["00000000000000000000000000000000"]
+  }
+}

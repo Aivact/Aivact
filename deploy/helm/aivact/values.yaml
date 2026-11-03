@@ -1,0 +1,21 @@
+image:
+  repository: registry.invalid/aivact
+  digest: ''
+  pullPolicy: IfNotPresent
+config: {}
+stateClaim: ''
+sourceClaim: ''
+tokenSecret: ''
+maxConcurrent: 2
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: '1', memory: 512Mi}
+# Default source egress is denied. Configure narrowly scoped NetworkPolicy rules.
+egress: []
+# Opt-in machine-client MCP. Operator owns policy, CA, credential and TLS Secrets.
+remoteMCP:
+  enabled: false
+  authSecret: ''
+  tlsSecret: ''
+  gatewayImage: ''
+  resourceHost: ''
