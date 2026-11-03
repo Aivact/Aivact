@@ -26,7 +26,7 @@ jobs:
           name: native-candidates
           path: dist/
           retention-days: 1
-          compression-level: 0
+          compression-level: 6
   native:
     needs: candidates
     timeout-minutes: 20
