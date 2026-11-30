@@ -14,7 +14,7 @@ Deploy a single-replica verifier with persistent state, restricted source access
 Cloud Shell provides a Linux development environment for preliminary checks. Use an ephemeral session, transfer a reviewed source archive without credentials or private records, and verify its checksum before extraction. Run from the source directory:
 
 ```sh
-export GOTOOLCHAIN=go1.27.3
+export GOTOOLCHAIN=go1.27.4
 go test -race -count=1 -timeout=15m ./...
 go vet ./...
 go mod verify

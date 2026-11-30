@@ -24,7 +24,7 @@ Health readiness checks local directories, not connectivity or correctness of ev
 
 From the repository root, run `docker build -f deploy/docker/Dockerfile -t aivact:local .`
 after the Go test and publication checks. The Dockerfile lives beside the Compose file;
-the build context remains the repository root. It pins Go 1.27.3's builder image digest and builds all four commands with
+the build context remains the repository root. It pins Go 1.27.4's builder image digest and builds all four commands with
 CGO disabled. The scratch runtime contains the commands, CA certificates and license
 inventory, runs as UID/GID 10001, and has no Python interpreter or shell. `.dockerignore`
 allows only the required Go source, module files, schemas and legal documentation/tooling.
