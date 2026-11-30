@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
       - id: scope
         run: go run ./tools/ci-gate -mode scope
   publication:
@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
       - run: go test ./tools/ci-gate
       - run: go run ./tools/check-publication
   portable-tests:
@@ -48,10 +48,10 @@ jobs:
       matrix:
         # Standard Intel macOS runner; Apple silicon has separate native qualification.
         os: [ubuntu-latest, macos-15-intel, windows-latest]
-        go: ['1.26.10', '1.27.3']
+        go: ['1.26.11', '1.27.4']
         # Pull requests exercise the current toolchain on every supported OS.
         # Main and manual qualification retain both supported toolchains.
-        exclude: ${{ github.event_name == 'pull_request' && fromJSON('[{"os":"ubuntu-latest","go":"1.26.10"},{"os":"macos-15-intel","go":"1.26.10"},{"os":"windows-latest","go":"1.26.10"}]') || fromJSON('[]') }}
+        exclude: ${{ github.event_name == 'pull_request' && fromJSON('[{"os":"ubuntu-latest","go":"1.26.11"},{"os":"macos-15-intel","go":"1.26.11"},{"os":"windows-latest","go":"1.26.11"}]') || fromJSON('[]') }}
     env:
       GOTOOLCHAIN: local
     steps:
@@ -97,7 +97,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
       - run: go test -race -count=1 -run 'Test(PostgresIntegration|ConnectorConformance|PostgresControlledWrites|PostgresQuerySelection)$' -v ./pkg/aivact ./pkg/controlledwrite ./internal/connectors
         env:
           AIVACT_TEST_POSTGRES_DSN: postgresql://postgres:test-only@127.0.0.1:5432/aivact_test?sslmode=disable
@@ -112,7 +112,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
       - name: Verify dependency integrity
         run: go mod verify
       - name: Scan reachable dependency vulnerabilities
@@ -135,7 +135,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
       - run: go mod download
       - run: go run ./tools/release -targets linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64,windows/arm64
       - run: go run ./tools/check-publication -dist dist
@@ -172,7 +172,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
       - name: Require complete successful evidence for the selected scope
         env:
           CI_NEEDS: ${{ toJSON(needs) }}

@@ -33,7 +33,7 @@ and never connects to a pre-existing server. Alternatively set `AIVACT_TEST_POST
 to an isolated temporary database with role/table creation permission. Never point it at
 production. The runner binds loopback and uses ephemeral test-only trust authentication.
 
-CI defines macOS/Linux/Windows tests across Go 1.26.10 and 1.27.3, PostgreSQL 14/17 jobs,
+CI defines macOS/Linux/Windows tests across Go 1.26.11 and 1.27.4, PostgreSQL 14/17 jobs,
 vulnerability/fuzz checks, six-platform binary builds and Docker/Kustomize smoke checks.
 Configured CI jobs are not evidence they ran; see [validation](validation.md).
 

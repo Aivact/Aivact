@@ -22,7 +22,7 @@ See [enterprise limits](../design/enterprise-design.md) before a shared-service 
 
 ## Before you begin
 
-Start with the local example below. It needs a checkout of Aivact, Go 1.27.3 and a
+Start with the local example below. It needs a checkout of Aivact, Go 1.27.4 and a
 macOS/Linux terminal running bash or zsh. No AI account, API key, database or Docker is
 needed. Run all commands in the same terminal from the repository root. Windows binaries
 are supported build targets; these shell recipes require adaptation for PowerShell.
@@ -120,7 +120,7 @@ sandbox using your file manager. Each run creates a new sandbox.
 
 | Symptom | What to check |
 | --- | --- |
-| Go version error | Follow [installation](installation.md) to select Go 1.27.3 |
+| Go version error | Follow [installation](installation.md) to select Go 1.27.4 |
 | No such file or directory for bin/aivact | Build from the repository root and use ./bin/aivact |
 | Invalid task ID | Paste only the task_id string, without JSON keys or angle brackets |
 | Unknown verdict | Read the summary; restore the source and confirm the same config and state paths |

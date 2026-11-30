@@ -10,7 +10,7 @@ and the remaining release checks.
 
 ## Run aivact directly from your terminal
 
-For this unpublished alpha, run from the source checkout with Go 1.27.3
+For this unpublished alpha, run from the source checkout with Go 1.27.4
 (minimum Go 1.26) installed. On macOS or Linux, install the four commands into
 your own user directory:
 
@@ -29,7 +29,7 @@ Add the PATH line once to your shell startup file if that directory is not alrea
 PATH. No administrator privileges are needed. The install builds this checkout and replaces
 same-named commands in the chosen directory; inspect existing installations first.
 Use `make install BINDIR=/absolute/custom/bin` for another directory. If needed, prefix
-make with `GOTOOLCHAIN=go1.27.3`. Re-run installation after updating the checkout.
+make with `GOTOOLCHAIN=go1.27.4`. Re-run installation after updating the checkout.
 
 On Windows PowerShell, use Go's native installation:
 
@@ -50,9 +50,9 @@ and configuration untouched. Confirm paths with `command -v aivact` or `Get-Comm
 
 ## From source
 
-Use Go 1.27.3, or Go 1.26.10 on the lower supported line. `go.mod` records the minimum
-language/toolchain level and recommends 1.27.3. An older installation with automatic
-toolchain selection can use `GOTOOLCHAIN=go1.27.3 go version`; an environment configured
+Use Go 1.27.4, or Go 1.26.11 on the lower supported line. `go.mod` records the minimum
+language/toolchain level and recommends 1.27.4. An older installation with automatic
+toolchain selection can use `GOTOOLCHAIN=go1.27.4 go version`; an environment configured
 with `GOTOOLCHAIN=local` must install or explicitly select a sufficiently recent Go.
 Do not change a machine-wide Go setting just to build this project.
 

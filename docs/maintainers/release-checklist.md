@@ -14,7 +14,7 @@ release inputs change.
 
 - [x] Go module path configured as `github.com/Aivact/Aivact`.
 - [x] Formatting, static analysis, module verification and race-enabled OS tests.
-- [x] Native Linux, macOS and Windows CI on Go 1.26.10 and 1.27.3.
+- [ ] Requalify native Linux, macOS and Windows packages with the Go 1.26.11 and 1.27.4 security refresh. Previous evidence covers the earlier toolchains.
 - [x] Live PostgreSQL 14 and 17 integration and controlled-write regressions.
 - [x] Reachable-vulnerability scan and bounded security/fuzz checks.
 - [x] Container smoke, six-target archive build, publication inspection and checksums.
