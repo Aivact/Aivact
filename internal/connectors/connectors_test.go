@@ -35,7 +35,7 @@ func TestSQLite(t *testing.T) {
 	if rows[0].(map[string]any)["price"] != json.Number("12.5") {
 		t.Fatal(rows)
 	}
-	for _, tc := range []string{"missing_column", "injection", "missing_file", "blob", "oversize", "rows"} {
+	for _, tc := range []string{"missing_column", "injection", "missing_file", "blob", "empty_blob", "oversize", "rows"} {
 		t.Run(tc, func(t *testing.T) {
 			var e error
 			c := Source{}
@@ -51,6 +51,8 @@ func TestSQLite(t *testing.T) {
 				c["path"] = "absent.db"
 			case "blob":
 				_, e = db.Exec(`UPDATE products SET name=x'001122'`)
+			case "empty_blob":
+				_, e = db.Exec(`UPDATE products SET name=x''`)
 			case "oversize":
 				_, e = db.Exec(`UPDATE products SET name=zeroblob(5000001)`)
 			case "rows":
