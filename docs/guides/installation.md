@@ -4,13 +4,56 @@ Aivact provides four standalone executables: `aivact`, `aivact-mcp`, `aivact-api
 `aivact-control`. Every executable embeds the configuration, contract and report schemas.
 The executables are self-contained and require no runtime module downloads.
 
-Package-manager candidates for npm, Homebrew and Scoop are prepared but unpublished.
-See [package preparation](../maintainers/package-preparation.md) for local rehearsals
-and the remaining release checks.
+The signed [0.1.0-alpha.2 release](https://github.com/Aivact/Aivact/releases/tag/v0.1.0-alpha.2)
+provides binaries for macOS, Linux and Windows on AMD64 and ARM64. This is an alpha
+for evaluation; review the [release scope](../quality/release-acceptance.md) before deployment.
+
+## Homebrew
+
+```sh
+brew tap aivact/aivact https://github.com/Aivact/Aivact.git
+brew install aivact/aivact/aivact
+aivact --version
+```
+
+Remove the commands with `brew uninstall aivact`. Configuration and business data
+remain in their own directories.
+
+## Windows with Scoop
+
+With Scoop installed, add the package catalogue from the same source repository:
+
+```powershell
+scoop bucket add aivact https://github.com/Aivact/Aivact.git
+scoop install aivact/aivact
+aivact --version
+```
+
+Use `scoop uninstall aivact` to remove the commands.
+
+## Container and Helm
+
+The published container is Linux ARM64. Pin the image digest for deployment:
+
+```sh
+docker pull ghcr.io/aivact/aivact:0.1.0-alpha.2-arm64
+docker run --rm --network none ghcr.io/aivact/aivact:0.1.0-alpha.2-arm64 aivact --help
+helm pull oci://ghcr.io/aivact/charts/aivact --version 0.1.0-alpha.2
+```
+
+Image digest: `sha256:e9661819dd854595e802f06c2f2a093d592e72297bfff7abbe5da9148b2097d5`.
+The chart requires operator-supplied configuration, storage and credentials; follow
+[container deployment](deployment.md) and
+[Helm deployment](../../deploy/helm/aivact/README.md). Pulling a chart does not deploy it.
+
+## npm
+
+Publication of the platform packages and CLI launcher is being completed. Use a
+verified channel above until the complete npm installation is available.
 
 ## Run aivact directly from your terminal
 
-For this unpublished alpha, run from the source checkout with Go 1.27.4
+To build locally, run from the source checkout with Go 1.27.4
 (minimum Go 1.26) installed. On macOS or Linux, install the four commands into
 your own user directory:
 
@@ -89,11 +132,9 @@ license texts and `dependencies.json`. Install the commands into an operator-own
 PATH directory; keep license material with your redistribution. A checksum detects
 corruption but does not establish the publisher's identity.
 
-No public package has been published. The module path is
-`github.com/Aivact/Aivact`. Versioned download and package-manager commands will be
-added after the corresponding artifacts are published and their installation paths
-verified. npm, Homebrew and a Windows package manager are planned release channels;
-see the [distribution plan](../maintainers/distribution-plan.md).
+Download archives from the signed release linked above. Verify `RELEASE-SHA256SUMS`
+and its signature using the [release signing guide](../maintainers/release-publication.md)
+before installing. Source builds from `main` can contain changes newer than the signed release.
 
 ## Contract compatibility
 

@@ -1,6 +1,7 @@
 # Preparing installation packages
 
-The package candidates are unpublished. They provide the four Go commands through
+This guide describes package preparation and local validation. See the
+[installation guide](../guides/installation.md) for published channels. Packages provide the four Go commands through
 npm, Homebrew and Scoop, plus a versioned Helm chart. They do not create databases,
 services or approvals during installation. Configure Aivact separately using the
 [installation guide](../guides/installation.md) and [integration guide](../guides/application-integration.md).
