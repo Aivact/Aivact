@@ -5,6 +5,9 @@ repeatable-read transaction. The acting application uses its own write connectio
 Preparation stores the baseline; verification observes the table again and checks
 it against the approved expected state.
 
+Source builds require MySQL 8.0 or later, or MariaDB 10.11 or later.
+The connector keeps numeric `TINYINT` handling and rejects unsupported binary types.
+
 ## Local demonstration
 
 Prerequisites: Docker, a built `bin/aivact`, and a POSIX shell. This example creates
