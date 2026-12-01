@@ -23,7 +23,7 @@ and stock count. A matching observation passes. An unapproved stock change fails
 An unavailable source returns unknown. Your application must enforce these outcomes;
 verification after a direct external write does not automatically undo that write.
 
-**Release status:** unpublished single-tenant alpha. Start with the
+**Release status:** [0.1.0-alpha.2](https://github.com/Aivact/Aivact/releases/tag/v0.1.0-alpha.2), a single-tenant alpha. Start with the
 [Linux SQLite/PostgreSQL profile](docs/guides/linux-production-profile.md) and review
 [production acceptance gates](docs/maintainers/release-checklist.md) before deployment.
 
@@ -57,7 +57,7 @@ the verdict. Within the configured records and fields, a valid observation with
 unrequested changes, missing rows or extra rows fails verification.
 Unavailable or ambiguous evidence returns unknown; callers must not treat it as success.
 
-This is **0.1.0-alpha.2**, an unpublished, single-tenant alpha. Update-only contracts use
+This is **0.1.0-alpha.2**, a single-tenant alpha. Update-only contracts use
 `exact-update/1`; explicit record operations use `exact-records/1`. It verifies observable records, not arbitrary claims or intent.
 
 ## Included now
@@ -82,7 +82,7 @@ driver; normal builds and installed binaries require no interpreter or C toolcha
 
 ## Install and try
 
-The command is `aivact`. For this unpublished alpha, install from your checkout
+The command is `aivact`. To build this alpha locally, install from your checkout
 using Go 1.27.3 (minimum Go 1.26). On macOS or Linux:
 
 ```sh
