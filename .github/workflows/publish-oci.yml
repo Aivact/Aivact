@@ -1,0 +1,79 @@
+name: Publish approved container and chart
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: Type publish-0.1.0-alpha.2 after owner release approval
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: publish-container-0.1.0-alpha.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Aivact/Aivact' && inputs.approval == 'publish-0.1.0-alpha.2'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3050cf8323e456a66c34d213ba3a127b11259744
+          persist-credentials: false
+      - name: Build qualified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^{tree})" = cfa1786b0d52b2d15e348524bbb17d7e76906ec0
+          docker build --platform linux/arm64 -f deploy/docker/Dockerfile --label org.opencontainers.image.source=https://github.com/Aivact/Aivact --label org.opencontainers.image.revision=3050cf8323e456a66c34d213ba3a127b11259744 -t ghcr.io/aivact/aivact:0.1.0-alpha.2-arm64 .
+          docker run --rm ghcr.io/aivact/aivact:0.1.0-alpha.2-arm64 aivact --help
+      - name: Publish approved version
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          IMAGE=ghcr.io/aivact/aivact:0.1.0-alpha.2-arm64
+          # Owner must confirm this version is absent before dispatch; never replace a release tag.
+          if docker manifest inspect "$IMAGE" >"$DOCKER_CONFIG/manifest-check.log" 2>&1; then
+            echo 'Version exists; refusing overwrite.' >&2
+            exit 1
+          elif ! grep -Eqi 'manifest unknown|no such manifest|name unknown' "$DOCKER_CONFIG/manifest-check.log"; then
+            echo 'Registry absence could not be established; refusing publish.' >&2
+            exit 1
+          fi
+          docker push "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish signed Helm chart
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          export HELM_REGISTRY_CONFIG="$WORK/registry.json"
+          trap 'rm -rf "$WORK"' EXIT
+          cd "$WORK"
+          curl --fail --location --retry 3 -O https://get.helm.sh/helm-v3.17.3-linux-arm64.tar.gz
+          curl --fail --location --retry 3 -O https://get.helm.sh/helm-v3.17.3-linux-arm64.tar.gz.sha256sum
+          sha256sum -c helm-v3.17.3-linux-arm64.tar.gz.sha256sum
+          tar -xzf helm-v3.17.3-linux-arm64.tar.gz linux-arm64/helm
+          curl --fail --location --retry 3 -o aivact-0.1.0-alpha.2.tgz https://github.com/Aivact/Aivact/releases/download/v0.1.0-alpha.2/aivact-0.1.0-alpha.2.tgz
+          echo '50edeabe57e749b2d14484a31a20f74afb0937fe4df801a024cd74eaadc21272  aivact-0.1.0-alpha.2.tgz' | sha256sum -c -
+          printf '%s' "$GHCR_TOKEN" | linux-arm64/helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if linux-arm64/helm show chart oci://ghcr.io/aivact/charts/aivact --version 0.1.0-alpha.2 >registry-check.log 2>&1; then
+            echo 'Chart version exists; refusing overwrite.' >&2
+            exit 1
+          elif ! grep -Eqi 'not found|manifest unknown|name unknown' registry-check.log; then
+            echo 'Chart absence could not be established; refusing publish.' >&2
+            exit 1
+          fi
+          linux-arm64/helm push aivact-0.1.0-alpha.2.tgz oci://ghcr.io/aivact/charts
