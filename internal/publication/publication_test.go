@@ -12,12 +12,12 @@ import (
 )
 
 func TestAllowlistAndSecrets(t *testing.T) {
-	for _, n := range []string{"docs/website/index.html", "docs/website/styles.css", "docs/website/app.js", "docs/website/README.md", ".env", "private/x.go", "internal/token.pem", "docs/x.local.md", "docs/unreviewed.html", "docs/website/unreviewed.html", "docs/website/other.js", "docs/website/private/secret.md", "docs/brand/unreviewed.svg", "docs/walkthrough/other.js", "assets/../README.md", "/README.md", "../README.md", ".migration/code.go", "go.sum/../.env", "scratch.go", "Dockerfile", "deploy/other/Dockerfile", "pkg/aivact/private/data.go", "reports/coverage/coverage.out"} {
+	for _, n := range []string{"Formula/other.rb", "bucket/other.json", "Formula/private/key.rb", "bucket/../.env", "docs/website/index.html", "docs/website/styles.css", "docs/website/app.js", "docs/website/README.md", ".env", "private/x.go", "internal/token.pem", "docs/x.local.md", "docs/unreviewed.html", "docs/website/unreviewed.html", "docs/website/other.js", "docs/website/private/secret.md", "docs/brand/unreviewed.svg", "docs/walkthrough/other.js", "assets/../README.md", "/README.md", "../README.md", ".migration/code.go", "go.sum/../.env", "scratch.go", "Dockerfile", "deploy/other/Dockerfile", "pkg/aivact/private/data.go", "reports/coverage/coverage.out"} {
 		if Allowed(n) {
 			t.Fatal(n)
 		}
 	}
-	for _, n := range []string{"go.mod", "go.sum", "examples/controlled-write/main.go", "pkg/aivact/verifier.go", "internal/cli/cli.go", "tests/integration/commands_test.go", "schemas/report.schema.json", "docs/guides/installation.md", "docs/brand/aivact-logo.svg", "docs/walkthrough/index.html", "docs/walkthrough/architecture.svg", "docs/walkthrough/walkthrough.css", "docs/walkthrough/walkthrough.js", "deploy/docker/Dockerfile", "deploy/docker/gateway.Dockerfile"} {
+	for _, n := range []string{"Formula/aivact.rb", "bucket/aivact.json", "go.mod", "go.sum", "examples/controlled-write/main.go", "pkg/aivact/verifier.go", "internal/cli/cli.go", "tests/integration/commands_test.go", "schemas/report.schema.json", "docs/guides/installation.md", "docs/brand/aivact-logo.svg", "docs/walkthrough/index.html", "docs/walkthrough/architecture.svg", "docs/walkthrough/walkthrough.css", "docs/walkthrough/walkthrough.js", "deploy/docker/Dockerfile", "deploy/docker/gateway.Dockerfile"} {
 		if !Allowed(n) {
 			t.Fatal(n)
 		}

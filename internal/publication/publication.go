@@ -32,7 +32,7 @@ func Allowed(name string) bool {
 	if strings.Contains(name, ".local.") {
 		return false
 	}
-	if rootFiles[name] {
+	if rootFiles[name] || name == "Formula/aivact.rb" || name == "bucket/aivact.json" {
 		return true
 	}
 	ext := path.Ext(name)
