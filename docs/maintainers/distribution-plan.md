@@ -27,8 +27,8 @@ See the [release checklist](release-checklist.md) for all acceptance gates.
 | GitHub Releases | Download a versioned native archive for the supported OS and architecture | Archive build and local installation rehearsals exist; final release assets and live download tests remain | Repository maintainer and restricted release workflow |
 | GitHub Container Registry | Pull a versioned OCI image, preferably pinned by digest | Container build and smoke checks exist; published image verification remains | GitHub account or organisation with package publishing permissions |
 | Helm through an OCI registry | Install the versioned chart with operator-supplied configuration and credentials | Prerelease chart packaging and rendering prepared; registry publication and release-image installation remain | Registry namespace and publisher permissions; GHCR can share the GitHub identity |
-| Homebrew | Install native commands through a maintained tap | Checksum-pinned formula; prior macOS ARM64/Intel and Linux x64 lifecycle checks passed; refresh final artifacts and verify the live tap before release | A tap repository; no separate Homebrew registry account is needed |
-| Windows package manager | Install native commands through a selected manifest channel | Scoop x64/ARM64 native lifecycle has prior passing evidence; refresh final artifacts and verify the live bucket before release | Maintained manifest repository and the selected channel's submission process |
+| Homebrew | Install native commands through a maintained tap | Checksum-pinned formula; prior macOS ARM64/Intel and Linux x64 lifecycle checks passed; refresh final artifacts and verify the live tap before release | The product repository’s `Formula/` directory; no separate Homebrew account |
+| Windows package manager | Install native commands through a selected manifest channel | Scoop x64/ARM64 native lifecycle has prior passing evidence; refresh final artifacts and verify the live bucket before release | The product repository’s `bucket/` directory; no separate Scoop account |
 | npm | Native-command launcher for JavaScript-oriented workflows | Private launcher and six native packages prepared; local offline rehearsal and platform qualification described in package guidance | npm account and package scope/name, with publisher authentication configured before release |
 
 Do not create every registry account at once. Start with GitHub Releases and GHCR;
@@ -91,3 +91,9 @@ Website and package preparation can proceed locally before those steps are compl
 Prepare **Sponsor this project** as deferred adoption work. Activate GitHub Sponsors,
 funding links and clearly labelled sponsorship tiers only after maintainer approval.
 Sponsorship is separate from product qualification and does not imply endorsement.
+
+Sponsorship setup includes organization eligibility, payout and tax details, a public
+profile and clearly described tiers. Once approved and active, add the verified
+organization funding link to `.github/FUNDING.yml` and the website. Do not display
+sponsor identities or logos without their permission. Sponsorship is not a launch
+requirement and the funding button remains disabled until activation is approved.

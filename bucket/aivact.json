@@ -1,0 +1,23 @@
+{
+  "architecture": {
+    "64bit": {
+      "hash": "886e507230c2b6bf258b633bbe2f97bc9695aeabe8a81029637e8b42cea83c8a",
+      "url": "https://github.com/Aivact/Aivact/releases/download/v0.1.0-alpha.2/aivact_0.1.0-alpha.2_windows_amd64.zip"
+    },
+    "arm64": {
+      "hash": "8fbcb5ed2c0360dd82d1034f173c186feae33206a9fe4b4ceec66fa9e3ec9253",
+      "url": "https://github.com/Aivact/Aivact/releases/download/v0.1.0-alpha.2/aivact_0.1.0-alpha.2_windows_arm64.zip"
+    }
+  },
+  "bin": [
+    "aivact.exe",
+    "aivact-api.exe",
+    "aivact-mcp.exe",
+    "aivact-control.exe"
+  ],
+  "description": "Verify agent data changes against explicit contracts",
+  "homepage": "https://github.com/Aivact/Aivact",
+  "license": "Apache-2.0",
+  "notes": "Unpublished release candidate. Installs executables only; no services or source data are created.",
+  "version": "0.1.0-alpha.2"
+}

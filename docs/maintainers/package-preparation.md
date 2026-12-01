@@ -130,3 +130,34 @@ and rollback pairs when distinct released versions are available.
 See the [package validation report](../quality/package-validation.md) for the current
 results, supported test scope and remaining actions. Keep release instructions here
 and qualification outcomes in that report to avoid conflicting status tables.
+
+## Repository catalogues
+
+The product repository also serves as the Homebrew tap and Scoop bucket:
+
+- `Formula/aivact.rb` selects the macOS or Linux archive.
+- `bucket/aivact.json` selects the Windows ZIP and creates command shims.
+- `deploy/helm/aivact/` contains the Helm chart.
+- `tools/package-managers/` generates the npm packages and native installer manifests.
+
+For each release, copy the reviewed generated formula and Scoop manifest into these
+locations through a pull request. Preserve their artifact URLs and checksums. Do not
+commit generated executables or npm tarballs. Publish the corresponding release assets
+and verify downloads before advertising the installation commands.
+
+Homebrew uses an explicit URL because the product repository is also the tap:
+
+```sh
+brew tap aivact/aivact https://github.com/Aivact/Aivact.git
+brew install aivact/aivact/aivact
+```
+
+Scoop reads the repository's `bucket` directory:
+
+```powershell
+scoop bucket add aivact https://github.com/Aivact/Aivact.git
+scoop install aivact/aivact
+```
+
+These commands require the matching release assets to be available. Both catalogues
+follow the product repository's pull-request checks and branch protections.
