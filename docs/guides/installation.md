@@ -48,8 +48,24 @@ The chart requires operator-supplied configuration, storage and credentials; fol
 
 ## npm
 
-Publication of the platform packages and CLI launcher is being completed. Use a
-verified channel above until the complete npm installation is available.
+Install the versioned alpha with Node.js 20 or newer:
+
+```sh
+npm install --global @aivact/cli@0.1.0-alpha.2
+aivact --version
+aivact --help
+```
+
+The launcher installs the matching native package for macOS, Linux or Windows
+(x64 or ARM64). Keep optional dependencies enabled. It provides `aivact`,
+`aivact-api`, `aivact-control` and `aivact-mcp`, without installation scripts or
+runtime binary downloads. Direct native downloads do not require Node.js.
+
+To remove the npm installation:
+
+```sh
+npm uninstall --global @aivact/cli
+```
 
 ## Run aivact directly from your terminal
 
